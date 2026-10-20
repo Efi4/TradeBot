@@ -224,6 +224,11 @@ public class CheckThePricesService : ICheckThePricesService
 
             foreach(var armorType in Enum.GetValues<ArmorType>())
             {
+                if(armorType == ArmorType.Helmet3 || armorType == ArmorType.Chest3 || armorType == ArmorType.Gloves3 || armorType == ArmorType.Pants3 || armorType== ArmorType.Boots3)
+                {
+                    _logger.LogDebug($"{nameof(CheckThePricesService)}: Skipping {armorType} armor check to speed up execution.");
+                    continue;
+                }
                 var isSuccessful = await FetchAndStoreArmorsAsync(armorType, skipProcessing);
                 if(isSuccessful) 
                 {

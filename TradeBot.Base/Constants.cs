@@ -48,15 +48,15 @@ public static class Constants
     }
     public static class RareItemsBrowseLimits
     {
-        public const int MinWeaponCrit = 14;
-        public const int MinWeaponDmg = 81;
-        public const int MinArmorStat = 14;
-        public const int MinHelmetStat = 45;
+        public const int MinWeaponCrit = 15;
+        public const int MinWeaponDmg = 83;
+        public const int MinArmorStat = 15;
+        public const int MinHelmetStat = 49;
     }
     public static class EquipmentLookup
     {
         public const int ItemMarketTaxPercent = 0;
-        public const double ReasonableEquipmentTreshold = 0.2;
+        public const double ReasonableEquipmentTreshold = 0.1;
         public const string AttackStatName = "attack";
         public const string CritStatName = "criticalChance";
         public static Dictionary<string, string> StatMapping = new()
