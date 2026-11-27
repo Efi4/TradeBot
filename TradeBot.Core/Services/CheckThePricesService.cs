@@ -395,7 +395,7 @@ public class CheckThePricesService : ICheckThePricesService
             return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
             {
                 Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\","
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"cheapest\","
                 +"\"minSkills\": {"
                 +$"\"criticalChance\": {Constants.RareItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.RareItemsBrowseLimits.MinWeaponDmg}"
                 +"}}}",
@@ -407,7 +407,7 @@ public class CheckThePricesService : ICheckThePricesService
             return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
             {
                 Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\","
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"cheapest\","
                 +"\"minSkills\": {"
                 +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet3") ? Constants.RareItemsBrowseLimits.MinHelmetStat : Constants.RareItemsBrowseLimits.MinArmorStat)}"
                 +"}}}",
@@ -419,8 +419,8 @@ public class CheckThePricesService : ICheckThePricesService
             Content = new StringContent("{\"0\":{\"itemCode\":"
             +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\""
             +"},\"1\":{\"itemCode\":"
-            +$"\"{itemCode}\",\"limit\":10,\"transactionType\":\"itemMarket\","
-            +"\"direction\":\"forward\"}}",
+            +$"\"{itemCode}\",\"limit\":12,\"transactionType\":\"itemMarket\","
+            +"\"direction\":\"forward\", \"sort\": \"cheapest\"}}",
             System.Text.Encoding.UTF8, "application/json")
         };        
     }
@@ -444,14 +444,14 @@ public class CheckThePricesService : ICheckThePricesService
         return batchWeaponRequest;
     }
 
-        private HttpRequestMessage GetBatchRequestContent(string itemCode, string nextCursor)
+    private HttpRequestMessage GetBatchRequestContent(string itemCode, string nextCursor)
     {
         if(itemCode.Equals("rifle",StringComparison.OrdinalIgnoreCase))
         {
             return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
             {
                 Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\","
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"cheapest\","
                 +"\"minSkills\": {"
                 +$"\"criticalChance\": {Constants.RareItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.RareItemsBrowseLimits.MinWeaponDmg}"
                 +"}}}",
@@ -463,9 +463,22 @@ public class CheckThePricesService : ICheckThePricesService
             return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
             {
                 Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\","
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"cheapest\","
                 +"\"minSkills\": {"
                 +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet3") ? Constants.RareItemsBrowseLimits.MinHelmetStat : Constants.RareItemsBrowseLimits.MinArmorStat)}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+
+        if(itemCode[^1..].Equals("4"))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"cheapest\","
+                +"\"minSkills\": {"
+                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet4") ? Constants.PurpleItemsBrowseLimits.MinHelmetStat : Constants.PurpleItemsBrowseLimits.MinArmorStat)}"
                 +"}}}",
                 System.Text.Encoding.UTF8, "application/json")
             };
@@ -473,7 +486,7 @@ public class CheckThePricesService : ICheckThePricesService
         return  new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
         {
             Content = new StringContent("{\"0\":{\"itemCode\":"
-            +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\","
+            +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\", \"sort\": \"cheapest\","
             +"\"direction\":\"forward\"}}",
             System.Text.Encoding.UTF8, "application/json")
         };        

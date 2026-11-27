@@ -49,9 +49,16 @@ public static class Constants
     public static class RareItemsBrowseLimits
     {
         public const int MinWeaponCrit = 15;
-        public const int MinWeaponDmg = 83;
+        public const int MinWeaponDmg = 85;
         public const int MinArmorStat = 15;
         public const int MinHelmetStat = 49;
+    }
+    public static class PurpleItemsBrowseLimits
+    {
+        public const int MinWeaponCrit = 16;
+        public const int MinWeaponDmg = 101;
+        public const int MinArmorStat = 23;
+        public const int MinHelmetStat = 80;
     }
     public static class EquipmentLookup
     {
