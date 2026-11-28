@@ -11,7 +11,7 @@ public class EquipmentQueueMessageModelTests
 {
     [Test]
     [AutoData]
-    public void Ctor_PropertiesSet_SamePropertiesGet(decimal margin, decimal price, DateTime createdAt, ItemModel item)
+    public void Ctor_PropertiesSet_SamePropertiesGet(decimal margin, decimal price, DateTime createdAt, string name, string skills, string url)
     {
         // Arrange
         // Act
@@ -20,12 +20,16 @@ public class EquipmentQueueMessageModelTests
             Margin = margin,
             Price = price,
             CreatedAt = createdAt,
-            Item = item
+            Name = name,
+            Skills = skills,
+            Url = url
         };
         // Assert
         sut.Margin.Should().BeApproximately(margin,0.01m);
         sut.Price.Should().BeApproximately(price,0.01m);
         sut.CreatedAt.Should().Be(createdAt);
-        sut.Item.Should().BeEquivalentTo(item);
+        sut.Name.Should().Be(name);
+        sut.Skills.Should().Be(skills);
+        sut.Url.Should().Be(url);
     }
 }

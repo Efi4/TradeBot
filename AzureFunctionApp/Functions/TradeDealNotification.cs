@@ -26,7 +26,7 @@ public class TradeDealNotification(ILogger<TradeDealNotification> logger, IDisco
     public async Task Run(
         [QueueTrigger("trade-deals", Connection = "AzureWebJobsStorage")] EquipmentQueueMessageModel equipmentDetails)
     {
-        _logger.LogDebug($"C# Queue trigger function processed: {equipmentDetails.Item.ItemCode}");
+        _logger.LogDebug($"{nameof(TradeDealNotification)}: C# Queue trigger function processed for: {equipmentDetails.Name}");
         await _discordIntegrationService.PostMessageInDedicatedChannelAsync(equipmentDetails);
         await Task.Delay(1000); // to prevent throttling
     }

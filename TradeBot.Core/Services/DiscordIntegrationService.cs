@@ -50,7 +50,7 @@ public class DiscordIntegrationService : IDiscordIntegrationService
         var result = await _httpClient.SendAsync(discordChannelPostRequest);
         if(!result.IsSuccessStatusCode)
         {
-            _logger.LogWarning($"{nameof(DiscordIntegrationService)}: Unable to send a message for {Constants.EquipmentLookup.NameMapping[equipmentData.Item.ItemCode]} dedicated discord channel. Reason:{result.ReasonPhrase}");
+            _logger.LogWarning($"{nameof(DiscordIntegrationService)}: Unable to send a message for {equipmentData.Name} in dedicated discord channel. Reason:{result.ReasonPhrase}");
         }
         _logger.LogDebug($"{nameof(DiscordIntegrationService)}: Message was succesfully sent in dedicated discord channel.");
     }
@@ -120,10 +120,11 @@ public class DiscordIntegrationService : IDiscordIntegrationService
         var discordChannelPostRequest = new HttpRequestMessage(HttpMethod.Post, _discordIntegrationOptions.Value.WebHookUrl)
         {
             Content = new StringContent("{\"content\": \"" +
-            $"{Constants.EquipmentLookup.NameMapping[equipmentData.Item.ItemCode]}"+
-            $"({string.Join("-",equipmentData.Item.Skills.Values)}),{Math.Round((1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*equipmentData.Price, 3)} gold, "+
+            $"{equipmentData.Name}"+
+            $"({equipmentData.Skills}), with the price of **{equipmentData.Price}** gold, "+
             $"approx. margin {equipmentData.Margin}"+
             $"  <t:{new DateTimeOffset(equipmentData.CreatedAt).ToUnixTimeSeconds()}:R>, "+
+            $"[link]({equipmentData.Url})" +
             "\"}",
             System.Text.Encoding.UTF8, "application/json")
         };

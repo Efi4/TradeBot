@@ -15,10 +15,16 @@ public class EquipmentQueueMessageModel
     public decimal Margin {get; set;}
 
     /// <summary>
-    /// Gets or sets the item details including ID, code, and stats.
+    /// Gets or sets the item details
     /// </summary>
-    [JsonPropertyName("item")]
-    public required ItemModel Item { get; set; }
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Gets or sets the item details
+    /// </summary>
+    [JsonPropertyName("skills")]
+    public required string Skills { get; set; }
 
     /// <summary>
     /// Gets or sets the price of the equipment at the time of the deal.
@@ -31,4 +37,10 @@ public class EquipmentQueueMessageModel
     /// </summary>
     [JsonPropertyName("CreatedAt")]
     public required DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// Gets or sets the URL you can find equipment offer.
+    /// </summary>
+    [JsonPropertyName("Url")]
+    public required string Url { get; set; }
 }

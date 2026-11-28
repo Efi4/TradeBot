@@ -2,6 +2,7 @@ namespace TradeBot.Base;
 
 public static class Constants
 {
+    public const string BaseMarketUrl = "https://app.warera.io/market/equipments?item=";
     public static class TradeDealOptions
     {
         public const int ItemMarketTaxPercent = 0;

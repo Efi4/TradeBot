@@ -607,10 +607,12 @@ public class CheckThePricesService : ICheckThePricesService
                 {
                     await _azureStorageHelper.PushToTradeDealsQueueEncodedAsync(new EquipmentQueueMessageModel()
                     {
-                        Item = position.Item,
-                        Price = position.Price,
+                        Name = Constants.EquipmentLookup.NameMapping[position.Item.ItemCode],
+                        Skills = string.Join("-", position.Item.Skills.Values),
+                        Price = Math.Round((1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price, 3),
                         CreatedAt = position.CreatedAt,
-                        Margin = Math.Round( (decimal) ((1-Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price),3)
+                        Margin = Math.Round( (decimal) ((1-Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price),3),
+                        Url = Constants.BaseMarketUrl + position.Item.ItemCode
                     });
                     _dealsFound++;
                 }
@@ -639,12 +641,14 @@ public class CheckThePricesService : ICheckThePricesService
                 {
                     await _azureStorageHelper.PushToTradeDealsQueueEncodedAsync(new EquipmentQueueMessageModel()
                     {
-                        Item = position.Item,
-                        Price = position.Price,
+                        Name = Constants.EquipmentLookup.NameMapping[position.Item.ItemCode],
+                        Skills = string.Join("-", position.Item.Skills.Values),
+                        Price = Math.Round((1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price, 3),
                         CreatedAt = position.CreatedAt,
-                        Margin = Math.Round( (decimal) ((1-Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price),3)
+                        Margin = Math.Round( (decimal) ((1-Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price),3),
+                        Url = Constants.BaseMarketUrl + position.Item.ItemCode
                     });
-                    _dealsFound++;
+                   _dealsFound++;
                 }
                 catch(Exception ex)
                 {
