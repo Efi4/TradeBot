@@ -283,7 +283,7 @@ public class CheckThePricesService : ICheckThePricesService
         FillWeaponCollection(initialData.ItemsModel);
         var nextCursor = initialData.NextCursor;
         var lastItem = initialData.ItemsModel.LastOrDefault();
-
+_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}");
         while(nextCursor != null && lastItem!.CreatedAt > DateTime.UtcNow.AddDays(-1))
         {
             var batchWeaponRequest = PrepareBatchRequest(itemCode, nextCursor);
@@ -336,6 +336,7 @@ public class CheckThePricesService : ICheckThePricesService
         FillArmorCollection(initialData.ItemsModel);
         var nextCursor = initialData.NextCursor;
         var lastItem = initialData.ItemsModel.LastOrDefault();
+_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}");
 
         while(nextCursor != null && lastItem!.CreatedAt > DateTime.UtcNow.AddDays(-1))
         {
