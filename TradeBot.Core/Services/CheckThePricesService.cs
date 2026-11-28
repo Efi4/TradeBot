@@ -291,11 +291,13 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
             try
             {
                 var nextBatchResponse = await _httpClient.SendAsync(batchWeaponRequest);
+                _logger.LogInformation("Batch request response status code: {StatusCode}", nextBatchResponse.StatusCode);
                 var batchData = await ParseResponseContent(nextBatchResponse.Content);
                 if(!skipProcessing) 
                 {
                     await ProcessPossibleWeaponTradeDealsAsync(batchData.ItemsModel);
                 }
+_logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchData.ItemsModel.Count}. Last item in batch request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
 
                 FillWeaponCollection(batchData.ItemsModel);
                 nextCursor = batchData.NextCursor;
@@ -348,12 +350,14 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
             try
             {
                 var nextBatchResponse = await _httpClient.SendAsync(batchArmorRequest);
+                _logger.LogInformation("Batch request response status code: {StatusCode}", nextBatchResponse.StatusCode);
                 var batchData = await ParseResponseContent(nextBatchResponse.Content);
                 if(!skipProcessing) 
                 {
                     await ProcessPossibleArmorTradeDealsAsync(batchData.ItemsModel);
                 }
-                
+_logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchData.ItemsModel.Count}. Last item in batch request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
+      
                 FillArmorCollection(batchData.ItemsModel);
                 nextCursor = batchData.NextCursor;
                 lastItem = batchData.ItemsModel.LastOrDefault();
