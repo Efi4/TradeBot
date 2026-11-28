@@ -2,6 +2,13 @@ namespace TradeBot.Base;
 
 public static class Constants
 {
+    public static class TradeDealOptions
+    {
+        public const int ItemMarketTaxPercent = 0;
+        public const double ReasonableEquipmentTreshold = 0.25;
+        public const decimal ReasonableEquipmentPrice = 0.9m;
+        public const int ReasonableMarketPostAgeMinutes = -9;
+    }
     public static class EnvironmentVariables
     {
         public const string AzureStorageConnectionStringEnvironmentVariableName = "CUSTOMCONNSTR_tradingStorageAccount";
@@ -76,8 +83,6 @@ public static class Constants
     }
     public static class EquipmentLookup
     {
-        public const int ItemMarketTaxPercent = 0;
-        public const double ReasonableEquipmentTreshold = 0.95;
         public const string AttackStatName = "attack";
         public const string CritStatName = "criticalChance";
         public static Dictionary<string, string> StatMapping = new()

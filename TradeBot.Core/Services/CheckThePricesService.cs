@@ -601,7 +601,7 @@ public class CheckThePricesService : ICheckThePricesService
                 w=> w.Type == armorType &&
                 w.Stat == position.Item.Skills.First().Value)?.Price;
             
-            if(averagePrice is not null && position.Price < averagePrice*0.95m && position.CreatedAt > DateTime.UtcNow.AddMinutes(-9))
+            if(averagePrice is not null && position.Price < averagePrice*Constants.TradeDealOptions.ReasonableEquipmentPrice && position.CreatedAt > DateTime.UtcNow.AddMinutes(Constants.TradeDealOptions.ReasonableMarketPostAgeMinutes))
             {
                 try
                 {
@@ -610,7 +610,7 @@ public class CheckThePricesService : ICheckThePricesService
                         Item = position.Item,
                         Price = position.Price,
                         CreatedAt = position.CreatedAt,
-                        Margin = Math.Round( (decimal) ((1-Constants.EquipmentLookup.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.EquipmentLookup.ItemMarketTaxPercent*0.01m)*position.Price),3)
+                        Margin = Math.Round( (decimal) ((1-Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price),3)
                     });
                     _dealsFound++;
                 }
@@ -633,7 +633,7 @@ public class CheckThePricesService : ICheckThePricesService
                 w.Attack == attack &&
                 w.Crit == crit)?.Price;
             
-            if (averagePrice is not null && position.Price < averagePrice*0.95m && position.CreatedAt > DateTime.UtcNow.AddMinutes(-9))
+            if (averagePrice is not null && position.Price < averagePrice*Constants.TradeDealOptions.ReasonableEquipmentPrice && position.CreatedAt > DateTime.UtcNow.AddMinutes(Constants.TradeDealOptions.ReasonableMarketPostAgeMinutes))
             {
                 try
                 {
@@ -642,7 +642,7 @@ public class CheckThePricesService : ICheckThePricesService
                         Item = position.Item,
                         Price = position.Price,
                         CreatedAt = position.CreatedAt,
-                        Margin = Math.Round( (decimal) ((1-Constants.EquipmentLookup.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.EquipmentLookup.ItemMarketTaxPercent*0.01m)*position.Price),3)
+                        Margin = Math.Round( (decimal) ((1-Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*averagePrice - (1+Constants.TradeDealOptions.ItemMarketTaxPercent*0.01m)*position.Price),3)
                     });
                     _dealsFound++;
                 }
