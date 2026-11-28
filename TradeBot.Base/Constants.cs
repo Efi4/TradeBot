@@ -55,10 +55,24 @@ public static class Constants
     }
     public static class PurpleItemsBrowseLimits
     {
-        public const int MinWeaponCrit = 16;
+        public const int MinWeaponCrit = 18;
         public const int MinWeaponDmg = 101;
         public const int MinArmorStat = 23;
-        public const int MinHelmetStat = 80;
+        public const int MinHelmetStat = 83;
+    }
+    public static class LegendaryItemsBrowseLimits
+    {
+        public const int MinWeaponCrit = 30;
+        public const int MinWeaponDmg = 141;
+        public const int MinArmorStat = 34;
+        public const int MinHelmetStat = 104;
+    }
+        public static class MythicalItemsBrowseLimits
+    {
+        public const int MinWeaponCrit = 45;
+        public const int MinWeaponDmg = 240;
+        public const int MinArmorStat = 55;
+        public const int MinHelmetStat = 140;
     }
     public static class EquipmentLookup
     {

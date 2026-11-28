@@ -283,7 +283,6 @@ public class CheckThePricesService : ICheckThePricesService
         FillWeaponCollection(initialData.ItemsModel);
         var nextCursor = initialData.NextCursor;
         var lastItem = initialData.ItemsModel.LastOrDefault();
-_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
         while(nextCursor != null && lastItem!.CreatedAt > DateTime.UtcNow.AddDays(-1))
         {
             var batchWeaponRequest = PrepareBatchRequest(itemCode, nextCursor);
@@ -291,13 +290,11 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
             try
             {
                 var nextBatchResponse = await _httpClient.SendAsync(batchWeaponRequest);
-                _logger.LogInformation("Batch request response status code: {StatusCode}", nextBatchResponse.StatusCode);
                 var batchData = await ParseResponseContent(nextBatchResponse.Content);
                 if(!skipProcessing) 
                 {
                     await ProcessPossibleWeaponTradeDealsAsync(batchData.ItemsModel);
                 }
-_logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchData.ItemsModel.Count}. Last item in batch request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
 
                 FillWeaponCollection(batchData.ItemsModel);
                 nextCursor = batchData.NextCursor;
@@ -341,7 +338,6 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchD
         FillArmorCollection(initialData.ItemsModel);
         var nextCursor = initialData.NextCursor;
         var lastItem = initialData.ItemsModel.LastOrDefault();
-_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
 
         while(nextCursor != null && lastItem!.CreatedAt > DateTime.UtcNow.AddDays(-1))
         {
@@ -350,13 +346,11 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
             try
             {
                 var nextBatchResponse = await _httpClient.SendAsync(batchArmorRequest);
-                _logger.LogInformation("Batch request response status code: {StatusCode}", nextBatchResponse.StatusCode);
                 var batchData = await ParseResponseContent(nextBatchResponse.Content);
                 if(!skipProcessing) 
                 {
                     await ProcessPossibleArmorTradeDealsAsync(batchData.ItemsModel);
                 }
-_logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchData.ItemsModel.Count}. Last item in batch request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
       
                 FillArmorCollection(batchData.ItemsModel);
                 nextCursor = batchData.NextCursor;
@@ -418,6 +412,42 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchD
                 System.Text.Encoding.UTF8, "application/json")
             };
         }
+        if(itemCode.Equals("sniper",StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"criticalChance\": {Constants.PurpleItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.PurpleItemsBrowseLimits.MinWeaponDmg}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode.Equals("tank",StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"criticalChance\": {Constants.LegendaryItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.LegendaryItemsBrowseLimits.MinWeaponDmg}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode.Equals("jet",StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"criticalChance\": {Constants.MythicalItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.MythicalItemsBrowseLimits.MinWeaponDmg}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
         if(itemCode[^1..].Equals("3"))
         {
             return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
@@ -430,10 +460,47 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchD
                 System.Text.Encoding.UTF8, "application/json")
             };
         }
+
+        if(itemCode[^1..].Equals("4"))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet4") ? Constants.PurpleItemsBrowseLimits.MinHelmetStat : Constants.PurpleItemsBrowseLimits.MinArmorStat)}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode[^1..].Equals("5"))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet5") ? Constants.LegendaryItemsBrowseLimits.MinHelmetStat : Constants.LegendaryItemsBrowseLimits.MinArmorStat)}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode[^1..].Equals("6"))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet6") ? Constants.MythicalItemsBrowseLimits.MinHelmetStat : Constants.MythicalItemsBrowseLimits.MinArmorStat)}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
         return  new HttpRequestMessage(HttpMethod.Post, _initialTransactionRequestUriBuilder.ToString())
         {
             Content = new StringContent("{\"0\":{\"itemCode\":"
-            +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\""
+            +$"\"{itemCode}\",\"limit\":20,\"direction\":\"forward\""
             +"},\"1\":{\"itemCode\":"
             +$"\"{itemCode}\",\"limit\":12,\"transactionType\":\"itemMarket\","
             +"\"direction\":\"forward\", \"sort\": \"newest\"}}",
@@ -474,6 +541,42 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchD
                 System.Text.Encoding.UTF8, "application/json")
             };
         }
+        if(itemCode.Equals("sniper",StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"criticalChance\": {Constants.PurpleItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.PurpleItemsBrowseLimits.MinWeaponDmg}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode.Equals("tank",StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"criticalChance\": {Constants.LegendaryItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.LegendaryItemsBrowseLimits.MinWeaponDmg}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode.Equals("jet",StringComparison.OrdinalIgnoreCase))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"criticalChance\": {Constants.MythicalItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.MythicalItemsBrowseLimits.MinWeaponDmg}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
         if(itemCode[^1..].Equals("3"))
         {
             return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
@@ -495,6 +598,30 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Batch of items {batchD
                 +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
                 +"\"minSkills\": {"
                 +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet4") ? Constants.PurpleItemsBrowseLimits.MinHelmetStat : Constants.PurpleItemsBrowseLimits.MinArmorStat)}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode[^1..].Equals("5"))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet5") ? Constants.LegendaryItemsBrowseLimits.MinHelmetStat : Constants.LegendaryItemsBrowseLimits.MinArmorStat)}"
+                +"}}}",
+                System.Text.Encoding.UTF8, "application/json")
+            };
+        }
+        if(itemCode[^1..].Equals("6"))
+        {
+            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
+            {
+                Content = new StringContent("{\"0\":{\"itemCode\":"
+                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
+                +"\"minSkills\": {"
+                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet6") ? Constants.MythicalItemsBrowseLimits.MinHelmetStat : Constants.MythicalItemsBrowseLimits.MinArmorStat)}"
                 +"}}}",
                 System.Text.Encoding.UTF8, "application/json")
             };
