@@ -283,7 +283,7 @@ public class CheckThePricesService : ICheckThePricesService
         FillWeaponCollection(initialData.ItemsModel);
         var nextCursor = initialData.NextCursor;
         var lastItem = initialData.ItemsModel.LastOrDefault();
-_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}");
+_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
         while(nextCursor != null && lastItem!.CreatedAt > DateTime.UtcNow.AddDays(-1))
         {
             var batchWeaponRequest = PrepareBatchRequest(itemCode, nextCursor);
@@ -292,7 +292,10 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
             {
                 var nextBatchResponse = await _httpClient.SendAsync(batchWeaponRequest);
                 var batchData = await ParseResponseContent(nextBatchResponse.Content);
-                await ProcessPossibleWeaponTradeDealsAsync(batchData.ItemsModel);
+                if(!skipProcessing) 
+                {
+                    await ProcessPossibleWeaponTradeDealsAsync(batchData.ItemsModel);
+                }
 
                 FillWeaponCollection(batchData.ItemsModel);
                 nextCursor = batchData.NextCursor;
@@ -336,7 +339,7 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
         FillArmorCollection(initialData.ItemsModel);
         var nextCursor = initialData.NextCursor;
         var lastItem = initialData.ItemsModel.LastOrDefault();
-_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}");
+_logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial request batch {lastItem!.ItemCode} created at: {lastItem?.CreatedAt}, comparing to {DateTime.UtcNow.AddDays(-1)}, result {lastItem?.CreatedAt > DateTime.UtcNow.AddDays(-1)}, next cursor: {nextCursor}");
 
         while(nextCursor != null && lastItem!.CreatedAt > DateTime.UtcNow.AddDays(-1))
         {
@@ -346,7 +349,11 @@ _logger.LogInformation($"{nameof(CheckThePricesService)}: Last item in initial r
             {
                 var nextBatchResponse = await _httpClient.SendAsync(batchArmorRequest);
                 var batchData = await ParseResponseContent(nextBatchResponse.Content);
-                await ProcessPossibleArmorTradeDealsAsync(batchData.ItemsModel);
+                if(!skipProcessing) 
+                {
+                    await ProcessPossibleArmorTradeDealsAsync(batchData.ItemsModel);
+                }
+                
                 FillArmorCollection(batchData.ItemsModel);
                 nextCursor = batchData.NextCursor;
                 lastItem = batchData.ItemsModel.LastOrDefault();
