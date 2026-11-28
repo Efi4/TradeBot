@@ -37,7 +37,7 @@ namespace AzureFunctionApp.Functions
         public async Task Run(
             [TimerTrigger("0 */6 * * * *")] TimerInfo myTimer)
         {
-            if (DateTime.UtcNow.Hour > 1 && DateTime.UtcNow.Hour < 7)
+            if (DateTime.UtcNow.Hour > 0 && DateTime.UtcNow.Hour < 7)
             {
                 _logger.LogDebug($"{nameof(CheckThePrices)}: Skipping execution during night hours: {DateTime.Now}");
                 return;
@@ -45,7 +45,7 @@ namespace AzureFunctionApp.Functions
 
             try
             {
-                 var result = await _priceService.CheckPricesAsync();
+                var result = await _priceService.CheckPricesAsync(skipProcessing: false);
                 _logger.LogInformation($"{nameof(CheckThePrices)}: Items checked: {result.ItemsChecked}, Deals found: {result.DealsFound}");
                 _logger.LogInformation($"{nameof(CheckThePrices)}: Price check result: {string.Join(", ", result.Messages)}");
             }

@@ -25,7 +25,7 @@ namespace TradeBot.Core.Interfaces
         /// This method fetches current market data, filters items based on average prices,
         /// and publishes identified trade opportunities to the appropriate queue for notification.
         /// </remarks>
-        Task<CheckPricesResult> CheckPricesAsync(bool skipProcessing = false);
+        Task<CheckPricesResult> CheckPricesAsync(bool skipProcessing);
 
         /// <summary>
         /// Retrieves the current average price for a specific item based on its code and stats.
