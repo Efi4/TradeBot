@@ -398,7 +398,7 @@ namespace TradeBot.UnitTests.Services
         public async Task CheckPricesAsync_WithEmptyDatabase_ReturnsSuccessfulResult()
         {
             // Act
-            var result = await _sut.CheckPricesAsync();
+            var result = await _sut.CheckPricesAsync(false);
 
             // Assert
             result.Should().NotBeNull();
@@ -411,7 +411,7 @@ namespace TradeBot.UnitTests.Services
         public async Task CheckPricesAsync_LogsDebugMessage()
         {
             // Act
-            await _sut.CheckPricesAsync();
+            await _sut.CheckPricesAsync(false);
 
             // Assert
             _mockLogger.Verify(
@@ -428,7 +428,7 @@ namespace TradeBot.UnitTests.Services
         public async Task CheckPricesAsync_PushesNotificationToQueue()
         {
             // Act
-            await _sut.CheckPricesAsync();
+            await _sut.CheckPricesAsync(false);
 
             // Assert
             _mockStorageHelper.Verify(
@@ -440,7 +440,7 @@ namespace TradeBot.UnitTests.Services
         public async Task CheckPricesAsync_IncludesItemCountsInResult()
         {
             // Act
-            var result = await _sut.CheckPricesAsync();
+            var result = await _sut.CheckPricesAsync(false);
 
             // Assert
             result.Should().NotBeNull();
@@ -456,7 +456,7 @@ namespace TradeBot.UnitTests.Services
         public async Task CheckPricesAsync_CompleteWorkflow_SuccessfulExecution()
         {
             // Act
-            var result = await _sut.CheckPricesAsync();
+            var result = await _sut.CheckPricesAsync(false);
 
             // Assert
             result.Should().NotBeNull();
