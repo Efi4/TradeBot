@@ -224,11 +224,6 @@ public class CheckThePricesService : ICheckThePricesService
 
             foreach(var armorType in Enum.GetValues<ArmorType>())
             {
-                if(armorType == ArmorType.Helmet3 || armorType == ArmorType.Chest3 || armorType == ArmorType.Gloves3 || armorType == ArmorType.Pants3 || armorType== ArmorType.Boots3)
-                {
-                    _logger.LogDebug($"{nameof(CheckThePricesService)}: Skipping {armorType} armor check to speed up execution.");
-                    continue;
-                }
                 var isSuccessful = await FetchAndStoreArmorsAsync(armorType, skipProcessing);
                 if(isSuccessful) 
                 {
@@ -400,112 +395,73 @@ public class CheckThePricesService : ICheckThePricesService
 
     private HttpRequestMessage GetRequestContent(string itemCode)
     {
-        if(itemCode.Equals("rifle",StringComparison.OrdinalIgnoreCase))
+        if (TryGetMinSkills(itemCode, out var minSkills))
         {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.RareItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.RareItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode.Equals("sniper",StringComparison.OrdinalIgnoreCase))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.PurpleItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.PurpleItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode.Equals("tank",StringComparison.OrdinalIgnoreCase))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.LegendaryItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.LegendaryItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode.Equals("jet",StringComparison.OrdinalIgnoreCase))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.MythicalItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.MythicalItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode[^1..].Equals("3"))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet3") ? Constants.RareItemsBrowseLimits.MinHelmetStat : Constants.RareItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
+            var json = $"{{\"0\":{{\"itemCode\":\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\":\"newest\",\"minSkills\":{{{minSkills}}}}}}}";
+            return CreatePostRequest(_batchRequestUriBuilder, json);
         }
 
-        if(itemCode[^1..].Equals("4"))
+        const string jsonFallback = "{\"0\":{\"itemCode\":\"{0}\",\"limit\":20,\"direction\":\"forward\"},\"1\":{\"itemCode\":\"{0}\",\"limit\":12,\"transactionType\":\"itemMarket\",\"direction\":\"forward\", \"sort\":\"newest\"}}";
+        return CreatePostRequest(_initialTransactionRequestUriBuilder, string.Format(jsonFallback, itemCode));
+    }
+
+    private bool TryGetMinSkills(string itemCode, out string minSkills)
+    {
+        switch (itemCode.ToLowerInvariant())
         {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet4") ? Constants.PurpleItemsBrowseLimits.MinHelmetStat : Constants.PurpleItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
+            case "rifle":
+                minSkills = $"\"criticalChance\":{Constants.RareItemsBrowseLimits.MinWeaponCrit},\"attack\":{Constants.RareItemsBrowseLimits.MinWeaponDmg}";
+                return true;
+            case "sniper":
+                minSkills = $"\"criticalChance\":{Constants.PurpleItemsBrowseLimits.MinWeaponCrit},\"attack\":{Constants.PurpleItemsBrowseLimits.MinWeaponDmg}";
+                return true;
+            case "tank":
+                minSkills = $"\"criticalChance\":{Constants.LegendaryItemsBrowseLimits.MinWeaponCrit},\"attack\":{Constants.LegendaryItemsBrowseLimits.MinWeaponDmg}";
+                return true;
+            case "jet":
+                minSkills = $"\"criticalChance\":{Constants.MythicalItemsBrowseLimits.MinWeaponCrit},\"attack\":{Constants.MythicalItemsBrowseLimits.MinWeaponDmg}";
+                return true;
         }
-        if(itemCode[^1..].Equals("5"))
+
+        if (itemCode.Length < 2)
         {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet5") ? Constants.LegendaryItemsBrowseLimits.MinHelmetStat : Constants.LegendaryItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
+            minSkills = string.Empty;
+            return false;
         }
-        if(itemCode[^1..].Equals("6"))
+
+        var armorBaseCode = itemCode[..^1];
+        if (!Constants.EquipmentLookup.StatMapping.TryGetValue(armorBaseCode, out var statName))
         {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet6") ? Constants.MythicalItemsBrowseLimits.MinHelmetStat : Constants.MythicalItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
+            minSkills = string.Empty;
+            return false;
         }
-        return  new HttpRequestMessage(HttpMethod.Post, _initialTransactionRequestUriBuilder.ToString())
+
+        var isHelmet = armorBaseCode.Equals("helmet", StringComparison.OrdinalIgnoreCase);
+        var minStat = itemCode[^1] switch
         {
-            Content = new StringContent("{\"0\":{\"itemCode\":"
-            +$"\"{itemCode}\",\"limit\":20,\"direction\":\"forward\""
-            +"},\"1\":{\"itemCode\":"
-            +$"\"{itemCode}\",\"limit\":12,\"transactionType\":\"itemMarket\","
-            +"\"direction\":\"forward\", \"sort\": \"newest\"}}",
-            System.Text.Encoding.UTF8, "application/json")
-        };        
+            '3' => isHelmet ? Constants.RareItemsBrowseLimits.MinHelmetStat : Constants.RareItemsBrowseLimits.MinArmorStat,
+            '4' => isHelmet ? Constants.PurpleItemsBrowseLimits.MinHelmetStat : Constants.PurpleItemsBrowseLimits.MinArmorStat,
+            '5' => isHelmet ? Constants.LegendaryItemsBrowseLimits.MinHelmetStat : Constants.LegendaryItemsBrowseLimits.MinArmorStat,
+            '6' => isHelmet ? Constants.MythicalItemsBrowseLimits.MinHelmetStat : Constants.MythicalItemsBrowseLimits.MinArmorStat,
+            _ => (int?)null
+        };
+
+        if (minStat is null)
+        {
+            minSkills = string.Empty;
+            return false;
+        }
+
+        minSkills = $"\"{statName}\":{minStat}";
+        return true;
+    }
+
+    private HttpRequestMessage CreatePostRequest(UriBuilder uriBuilder, string json)
+    {
+        return new HttpRequestMessage(HttpMethod.Post, uriBuilder.ToString())
+        {
+            Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+        };
     }
 
     private HttpRequestMessage PrepareBatchRequest(string itemCode, string nextCursor)
@@ -529,110 +485,14 @@ public class CheckThePricesService : ICheckThePricesService
 
     private HttpRequestMessage GetBatchRequestContent(string itemCode, string nextCursor)
     {
-        if(itemCode.Equals("rifle",StringComparison.OrdinalIgnoreCase))
+        if (TryGetMinSkills(itemCode, out var minSkills))
         {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.RareItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.RareItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode.Equals("sniper",StringComparison.OrdinalIgnoreCase))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.PurpleItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.PurpleItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode.Equals("tank",StringComparison.OrdinalIgnoreCase))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.LegendaryItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.LegendaryItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode.Equals("jet",StringComparison.OrdinalIgnoreCase))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"criticalChance\": {Constants.MythicalItemsBrowseLimits.MinWeaponCrit},\"attack\": {Constants.MythicalItemsBrowseLimits.MinWeaponDmg}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode[^1..].Equals("3"))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet3") ? Constants.RareItemsBrowseLimits.MinHelmetStat : Constants.RareItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
+            var json = $"{{\"0\":{{\"itemCode\":\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\":\"newest\",\"minSkills\":{{{minSkills}}}}}}}";
+            return CreatePostRequest(_batchRequestUriBuilder, json);
         }
 
-        if(itemCode[^1..].Equals("4"))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet4") ? Constants.PurpleItemsBrowseLimits.MinHelmetStat : Constants.PurpleItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode[^1..].Equals("5"))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet5") ? Constants.LegendaryItemsBrowseLimits.MinHelmetStat : Constants.LegendaryItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        if(itemCode[^1..].Equals("6"))
-        {
-            return new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-            {
-                Content = new StringContent("{\"0\":{\"itemCode\":"
-                +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\",\"direction\":\"forward\", \"sort\": \"newest\","
-                +"\"minSkills\": {"
-                +$"\"{Constants.EquipmentLookup.StatMapping[itemCode[..^1]]}\": {(itemCode.Equals("helmet6") ? Constants.MythicalItemsBrowseLimits.MinHelmetStat : Constants.MythicalItemsBrowseLimits.MinArmorStat)}"
-                +"}}}",
-                System.Text.Encoding.UTF8, "application/json")
-            };
-        }
-        return  new HttpRequestMessage(HttpMethod.Post, _batchRequestUriBuilder.ToString())
-        {
-            Content = new StringContent("{\"0\":{\"itemCode\":"
-            +$"\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\", \"sort\": \"newest\","
-            +"\"direction\":\"forward\"}}",
-            System.Text.Encoding.UTF8, "application/json")
-        };        
+        var fallbackJson = $"{{\"0\":{{\"itemCode\":\"{itemCode}\",\"limit\":12,\"cursor\":\"{nextCursor}\", \"sort\":\"newest\",\"direction\":\"forward\"}}}}";
+        return CreatePostRequest(_batchRequestUriBuilder, fallbackJson);
     }
 
     private void PrepareQuerryStringParameters()

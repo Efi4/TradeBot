@@ -178,15 +178,15 @@ namespace TradeBot.UnitTests.Services
             // Arrange
             var itemRequest = new ItemPriceRequestModel
             {
-                ItemCode = "helmet3",
-                Skills = new Dictionary<string, int> { { "defence", 15 } }
+                ItemCode = "helmet4",
+                Skills = new Dictionary<string, int> { { "criticalDamages", 75 } }
             };
 
             var expectedPrice = 150;
             var armorPrice = new ArmorPrice
             {
-                Type = ArmorType.Helmet3,
-                Stat = 15,
+                Type = ArmorType.Helmet4,
+                Stat = 75,
                 Price = expectedPrice
             };
 
@@ -198,8 +198,8 @@ namespace TradeBot.UnitTests.Services
 
             // Assert
             result.Should().NotBeNull();
-            result.ItemName.Should().Contain($"{ArmorType.Helmet3}");
-            result.Stats.Should().Contain("15");
+            result.ItemName.Should().Contain($"{ArmorType.Helmet4}");
+            result.Stats.Should().Contain("75");
             result.Price.Should().Be(expectedPrice);
         }
 

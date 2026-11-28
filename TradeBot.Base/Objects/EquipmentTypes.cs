@@ -22,7 +22,7 @@ public enum WeaponType
 public enum ArmorType
 {
     /// <summary>Helmet quality level 3.</summary>
-    Helmet3,
+    // Helmet3,
     /// <summary>Helmet quality level 4.</summary>
     Helmet4,
     /// <summary>Helmet quality level 5.</summary>
@@ -30,7 +30,7 @@ public enum ArmorType
     /// <summary>Helmet quality level 6.</summary>
     Helmet6,
     /// <summary>Chest armor quality level 3.</summary>
-    Chest3,
+    // Chest3,
     /// <summary>Chest armor quality level 4.</summary>
     Chest4,
     /// <summary>Chest armor quality level 5.</summary>
@@ -38,7 +38,7 @@ public enum ArmorType
     /// <summary>Chest armor quality level 6.</summary>
     Chest6,
     /// <summary>Gloves quality level 3.</summary>
-    Gloves3,
+    //Gloves3,
     /// <summary>Gloves quality level 4.</summary>
     Gloves4,
     /// <summary>Gloves quality level 5.</summary>
@@ -46,7 +46,7 @@ public enum ArmorType
     /// <summary>Gloves quality level 6.</summary>
     Gloves6,
     /// <summary>Pants quality level 3.</summary>
-    Pants3,
+    //Pants3,
     /// <summary>Pants quality level 4.</summary>
     Pants4,
     /// <summary>Pants quality level 5.</summary>
@@ -54,7 +54,7 @@ public enum ArmorType
     /// <summary>Pants quality level 6.</summary>
     Pants6,
     /// <summary>Boots quality level 3.</summary>
-    Boots3,
+    //Boots3,
     /// <summary>Boots quality level 4.</summary>
     Boots4,
     /// <summary>Boots quality level 5.</summary>
