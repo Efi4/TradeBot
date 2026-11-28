@@ -56,7 +56,7 @@ public static class Constants
     public static class PurpleItemsBrowseLimits
     {
         public const int MinWeaponCrit = 18;
-        public const int MinWeaponDmg = 101;
+        public const int MinWeaponDmg = 114;
         public const int MinArmorStat = 23;
         public const int MinHelmetStat = 83;
     }
@@ -64,20 +64,20 @@ public static class Constants
     {
         public const int MinWeaponCrit = 30;
         public const int MinWeaponDmg = 141;
-        public const int MinArmorStat = 34;
+        public const int MinArmorStat = 33;
         public const int MinHelmetStat = 104;
     }
         public static class MythicalItemsBrowseLimits
     {
         public const int MinWeaponCrit = 45;
         public const int MinWeaponDmg = 240;
-        public const int MinArmorStat = 55;
-        public const int MinHelmetStat = 140;
+        public const int MinArmorStat = 54;
+        public const int MinHelmetStat = 139;
     }
     public static class EquipmentLookup
     {
         public const int ItemMarketTaxPercent = 0;
-        public const double ReasonableEquipmentTreshold = 0.1;
+        public const double ReasonableEquipmentTreshold = 0.95;
         public const string AttackStatName = "attack";
         public const string CritStatName = "criticalChance";
         public static Dictionary<string, string> StatMapping = new()
