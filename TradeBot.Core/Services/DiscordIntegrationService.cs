@@ -124,7 +124,7 @@ public class DiscordIntegrationService : IDiscordIntegrationService
             $"({equipmentData.Skills}), with the price of **{equipmentData.Price}** gold, "+
             $"approx. margin {equipmentData.Margin}"+
             $"  <t:{new DateTimeOffset(equipmentData.CreatedAt).ToUnixTimeSeconds()}:R>, "+
-            $"[link]({equipmentData.Url})" +
+            $"[link](<{equipmentData.Url}>)" +
             "\"}",
             System.Text.Encoding.UTF8, "application/json")
         };
