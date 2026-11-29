@@ -26,10 +26,43 @@ jobs:
       run: dotnet build --no-restore --configuration Release
 
     - name: Test
-      run: dotnet test --filter TestCategory!=Integration --no-restore --configuration Release --no-build --logger "trx;LogFileName=TestResults.trx"
-    
-    - name: Upload test results
+      run: >-
+        dotnet test TradeBot.UnitTests/TradeBot.UnitTests.csproj
+        --filter "TestCategory!=Integration"
+        --no-restore
+        --configuration Release
+        --no-build
+        --logger "trx;LogFileName=TestResults.trx"
+        --collect:"XPlat Code Coverage"
+        --results-directory:"./TradeBot.UnitTests/TestResults"
+
+    - name: Add coverage summary
+      shell: bash
+      run: |
+        coverage_file=$(find ./TradeBot.UnitTests/TestResults -name coverage.cobertura.xml -print -quit)
+        python3 - "$coverage_file" <<'PY'
+        import sys
+        import xml.etree.ElementTree as ET
+        import os
+
+        coverage_file = sys.argv[1]
+        if not coverage_file:
+            raise SystemExit("Coverage report was not generated")
+
+        root = ET.parse(coverage_file).getroot()
+        line_rate = float(root.attrib["line-rate"]) * 100
+        branch_rate = float(root.attrib["branch-rate"]) * 100
+
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write("## Unit Test Coverage\n")
+            summary.write(f"- **Line coverage:** {line_rate:.2f}%\n")
+            summary.write(f"- **Branch coverage:** {branch_rate:.2f}%\n")
+        PY
+
+    - name: Upload test and coverage results
       uses: actions/upload-artifact@v4
       with:
-        name: TestResults
-        path: ./TradeBot.UnitTests/TestResults/TestResults.trx
+        name: UnitTestResults
+        path: |
+          ./TradeBot.UnitTests/TestResults/**/*.trx
+          ./TradeBot.UnitTests/TestResults/**/coverage.cobertura.xml
