@@ -43,6 +43,21 @@ public class CalculateAveragePriceServiceTests
     }
 
     [Test]
+    public async Task CalculateAverageWeaponPricesAsync_WithJet_CalculatesJetPrice()
+    {
+        await using var db = TestHelpers.CreateDbContext();
+        db.Weapons.AddRange(
+            new Weapon { Id = "jet-1", Type = WeaponType.Jet, Attack = 221, Crit = 41, Price = 300m },
+            new Weapon { Id = "jet-2", Type = WeaponType.Jet, Attack = 221, Crit = 41, Price = 500m });
+        await db.SaveChangesAsync();
+        var sut = CreateSut(db);
+
+        var result = await sut.CalculateAverageWeaponPricesAsync();
+
+        result.Should().Contain(p => p.Type == WeaponType.Jet && p.Attack == 221 && p.Crit == 41 && p.Price == 300m);
+    }
+
+    [Test]
     public async Task CalculateAverageArmorPricesAsync_NoArmor_ReturnsEmptyList()
     {
         await using var db = TestHelpers.CreateDbContext();
@@ -66,6 +81,23 @@ public class CalculateAveragePriceServiceTests
         var result = await sut.CalculateAverageArmorPricesAsync();
 
         result.Should().Contain(p => p.Type == ArmorType.Helmet4 && p.Stat == 83 && p.Price == 30m);
+    }
+
+    [Test]
+    public async Task CalculateAverageArmorPricesAsync_MissingStatRange_ReturnsEmptyList()
+    {
+        await using var db = TestHelpers.CreateDbContext();
+        db.Armors.Add(new Armor { Id = "1", Type = ArmorType.Helmet4, Stat = 83, Price = 30m });
+        await db.SaveChangesAsync();
+        var options = new StatRangeOptions { ArmorStatRanges = new List<ArmorStatRange>() };
+        var sut = new CalculateAveragePriceService(
+            NullLogger<CalculateAveragePriceService>.Instance,
+            db,
+            TestHelpers.Options(options));
+
+        var result = await sut.CalculateAverageArmorPricesAsync();
+
+        result.Should().BeEmpty();
     }
 
     private static CalculateAveragePriceService CreateSut(global::TradeBot.Data.Contexts.TradingDbContext db)

@@ -74,6 +74,61 @@ public class CheckTheLawsServiceTests
     }
 
     [Test]
+    public async Task CheckTheLawsAsync_OldRegionTransferLaw_DoesNotPushRegionNotification()
+    {
+        await using var db = TestHelpers.CreateDbContext();
+        var storage = new Mock<IAzureStorageHelper>(MockBehavior.Strict);
+        storage.Setup(s => s.PushToNotificationsQueueEncodedAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
+        var json = "[{\"result\":{\"data\":{\"items\":[{\"status\":\"active\",\"votes\":{\"accept\":[\"a\"],\"abstain\":[],\"reject\":[]},\"data\":{\"type\":\"transfer_region\",\"targetCountry\":\"6813b6d446e731854c7ac7ae\"},\"createdAt\":\"" + DateTime.UtcNow.AddHours(-1).ToString("O") + "\"}]}}}]";
+        var handler = new RecordingHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        });
+        var sut = CreateSut(db, storage, handler, new List<string> { "6813b6d546e731854c7ac865" });
+
+        await sut.CheckTheLawsAsync();
+
+        storage.Verify(s => s.PushToRegionTransferNotificationsQueueEncodedAsync(It.IsAny<string>()), Times.Never);
+        storage.Verify(s => s.PushToNotificationsQueueEncodedAsync(It.Is<string>(m => m.Contains("Law check was completed"))), Times.Once);
+    }
+
+    [Test]
+    public async Task CheckTheNeighboursLawsAsync_LawNotTargetingHome_DoesNotPushNeighbourNotification()
+    {
+        await using var db = TestHelpers.CreateDbContext();
+        var storage = new Mock<IAzureStorageHelper>(MockBehavior.Strict);
+        storage.Setup(s => s.PushToNotificationsQueueEncodedAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
+        var json = "[{\"result\":{\"data\":{\"items\":[{\"status\":\"active\",\"votes\":{\"accept\":[\"a\"],\"abstain\":[],\"reject\":[]},\"data\":{\"type\":\"declare_war\",\"targetCountry\":\"6813b6d446e731854c7ac7ae\"},\"createdAt\":\"" + DateTime.UtcNow.ToString("O") + "\"}]}}}]";
+        var handler = new RecordingHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        });
+        var sut = CreateSut(db, storage, handler, new List<string>());
+
+        await sut.CheckTheNeighboursLawsAsync();
+
+        storage.Verify(s => s.PushToTargetedLawsNotificationsQueueEncodedAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    public async Task CheckTheLawsAsync_MalformedJson_ReturnsSummaryWithoutNotification()
+    {
+        await using var db = TestHelpers.CreateDbContext();
+        var storage = new Mock<IAzureStorageHelper>(MockBehavior.Strict);
+        storage.Setup(s => s.PushToNotificationsQueueEncodedAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
+        var handler = new RecordingHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("not-valid-json", Encoding.UTF8, "application/json")
+        });
+        var sut = CreateSut(db, storage, handler, new List<string> { "6813b6d546e731854c7ac865" });
+
+        await sut.CheckTheLawsAsync();
+
+        storage.Verify(s => s.PushToRegionTransferNotificationsQueueEncodedAsync(It.IsAny<string>()), Times.Never);
+        storage.Verify(s => s.PushToNotificationsQueueEncodedAsync(It.Is<string>(m => m.Contains("Law check was completed") && m.Contains("0 laws checked"))), Times.Once);
+    }
+
+    [Test]
     public async Task CheckTheLawsAsync_HttpFailure_PushesFailureNotificationAndSummary()
     {
         await using var db = TestHelpers.CreateDbContext();
