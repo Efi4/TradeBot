@@ -37,7 +37,7 @@ namespace AzureFunctionApp.Functions
         public async Task Run(
             [TimerTrigger("0 */6 * * * *")] TimerInfo myTimer)
         {
-            if (DateTime.UtcNow.Hour > 0 && DateTime.UtcNow.Hour < 7)
+            if (DateTime.UtcNow.Hour > 1 && DateTime.UtcNow.Hour < 5)
             {
                 _logger.LogDebug($"{nameof(CheckThePrices)}: Skipping execution during night hours: {DateTime.Now}");
                 return;
